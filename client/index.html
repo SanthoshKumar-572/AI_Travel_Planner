@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>TripWise AI — The Art of the Journey</title>
+    <meta name="description" content="Discover the subtle interplay of curated luxury and quiet intelligence amidst breathtaking landscapes." />
+    
+    <!-- Favicon & Website Icons -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+
+    <!-- Google Fonts: Inter, Noto Serif, JetBrains Mono & Material Symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Noto+Serif:ital,wght@0,600;0,700;1,600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+              "on-surface-variant": "#45464d",
+              "surface-dim": "#dcd9db",
+              "tertiary-fixed-dim": "#ddc397",
+              "secondary-fixed": "#ccead6",
+              "error": "#ba1a1a",
+              "primary-fixed-dim": "#bec6e3",
+              "on-secondary-fixed": "#062014",
+              "surface": "#fcf8fb",
+              "background": "#fcf8fb",
+              "surface-bright": "#fcf8fb",
+              "on-tertiary-fixed-variant": "#564423",
+              "on-surface": "#1b1b1d",
+              "on-error": "#ffffff",
+              "secondary-container": "#ccead6",
+              "inverse-on-surface": "#f3f0f2",
+              "surface-variant": "#e4e2e4",
+              "on-background": "#1b1b1d",
+              "error-container": "#ffdad6",
+              "on-error-container": "#93000a",
+              "on-secondary-container": "#4f6a5b",
+              "primary-fixed": "#dae2ff",
+              "outline": "#76777e",
+              "outline-variant": "#c6c6cd",
+              "primary-container": "#1a2238",
+              "secondary-fixed-dim": "#b0cdbb",
+              "on-primary-fixed-variant": "#3e465e",
+              "surface-container-lowest": "#ffffff",
+              "tertiary": "#130b00",
+              "on-secondary": "#ffffff",
+              "amber-highlight": "#D98324",
+              "on-primary-fixed": "#131b30",
+              "on-secondary-fixed-variant": "#324c3e",
+              "surface-container": "#f0edef",
+              "surface-container-low": "#f6f3f5",
+              "primary": "#040c21",
+              "on-primary-container": "#8189a4",
+              "inverse-primary": "#bec6e3",
+              "surface-container-high": "#eae7e9",
+              "tertiary-fixed": "#fadfb2",
+              "secondary": "#496455",
+              "on-tertiary-fixed": "#261900",
+              "on-tertiary-container": "#9d875f",
+              "surface-container-highest": "#e4e2e4",
+              "on-primary": "#ffffff",
+              "inverse-surface": "#303032",
+              "tertiary-container": "#2e2003",
+              "mist-divider": "#E8EAE3",
+              "ivory-bg": "#FDFCF9",
+              "surface-tint": "#565e77",
+              "on-tertiary": "#ffffff"
+            },
+            "borderRadius": {
+              "DEFAULT": "0.125rem",
+              "lg": "0.25rem",
+              "xl": "0.5rem",
+              "full": "0.75rem"
+            },
+            "spacing": {
+              "stack-xl": "5rem",
+              "stack-lg": "3rem",
+              "stack-md": "1.5rem",
+              "margin-page": "4rem",
+              "gutter-grid": "2rem",
+              "margin-desktop": "5rem",
+              "margin-mobile": "1.5rem",
+              "margin-tablet": "2.5rem"
+            },
+            "fontFamily": {
+              "body-md": ["'Inter'", "sans-serif"],
+              "headline-md": ["'Noto Serif'", "serif"],
+              "label-mono": ["'JetBrains Mono'", "monospace"],
+              "headline-xl": ["'Noto Serif'", "serif"],
+              "headline-lg": ["'Noto Serif'", "serif"],
+              "body-lg": ["'Inter'", "sans-serif"],
+              "serif": ["'Noto Serif'", "serif"],
+              "sans": ["'Inter'", "sans-serif"]
+            },
+            "fontSize": {
+              "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+              "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+              "label-mono": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+              "headline-xl": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+              "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+              "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+            }
+          }
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-background text-on-background font-body-md antialiased min-h-screen selection:bg-primary-container selection:text-on-primary">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+

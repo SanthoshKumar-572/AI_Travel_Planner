@@ -1,0 +1,12 @@
+# Node dependencies
+node_modules/
+
+# Environment files containing secret keys
+.env
+.env.local
+.env.production
+*.env
+
+# Logs & temp files
+*.log
+scratch/

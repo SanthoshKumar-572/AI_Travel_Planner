@@ -1,0 +1,112 @@
+// TripWise AI Trips API Client
+
+export const generateTripApi = async (tripData, token) => {
+  try {
+    const res = await fetch('/api/trips/generate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(tripData)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to generate trip');
+    return { success: true, data };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+export const fetchMyTripsApi = async (token) => {
+  try {
+    const res = await fetch('/api/trips', {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to fetch trips');
+    return { success: true, data };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+export const fetchTripByIdApi = async (id, token) => {
+  try {
+    const res = await fetch(`/api/trips/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Trip not found');
+    return { success: true, data };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+export const regenerateDayApi = async (tripId, dayNumber, instruction, token) => {
+  try {
+    const res = await fetch(`/api/trips/${tripId}/regenerate-day`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ dayNumber, instruction })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to update day');
+    return { success: true, data };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+export const optimizeBudgetApi = async (tripId, token) => {
+  try {
+    const res = await fetch(`/api/trips/${tripId}/optimize-budget`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to optimize budget');
+    return { success: true, data };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+export const fetchSharedTripApi = async (shareToken) => {
+  try {
+    const res = await fetch(`/api/trips/share/${shareToken}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Shared trip not found');
+    return { success: true, data };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+export const deleteTripApi = async (id, token) => {
+  try {
+    const res = await fetch(`/api/trips/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to delete trip');
+    return { success: true, data };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
