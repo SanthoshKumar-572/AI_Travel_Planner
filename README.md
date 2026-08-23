@@ -1,6 +1,14 @@
 # ✈️ TripWise AI — Dynamic Full-Stack AI Travel Planner
 
+> **Smart Travel Companion · Thoughtfully Crafted Journeys**
+
 **TripWise AI** is a production-quality, full-stack AI-powered travel planning web application built with **React**, **Vite**, **Tailwind CSS**, **Node.js**, **Express**, **MongoDB**, **Google Gemini 2.5 Flash AI**, and **Pexels REST API**.
+
+---
+
+## 🖼️ Application Interface & Preview
+
+![TripWise AI Landing Page](client/public/landing-screenshot.png)
 
 ---
 
@@ -13,6 +21,44 @@
 - 📄 **Multi-Page Executive PDF & Print Export**: Professional 3-layer print format featuring **TripWise AI** company header, executive strategy summary, and multi-page detailed itinerary timelines.
 - 💰 **Budget & Expense Tracker**: Interactive category breakdown (Hotel, Food, Transport, Activities) and expense log with remaining budget calculations.
 - 🎒 **Essential Packing Checklist**: Tailored packing list generator matching trip duration and destination activities.
+
+---
+
+## 🏗️ System Architecture & Data Flow
+
+```text
+                    ┌─────────────────────┐
+                    │     React Frontend  │
+                    │   (Vite + Tailwind) │
+                    │                     │
+                    │  Landing & Portal   │
+                    │  Dashboard & Wizard │
+                    │  Print & PDF Engine │
+                    └──────────┬──────────┘
+                               │
+                               ▼
+                    ┌─────────────────────┐
+                    │  Express REST API   │
+                    │   (Node.js + Auth)  │
+                    └──────────┬──────────┘
+                               │
+             ┌─────────────────┼─────────────────┐
+             │                 │                 │
+             ▼                 ▼                 ▼
+       ┌───────────┐     ┌───────────┐    ┌────────────┐
+       │ Gemini AI │     │ Pexels API│    │ Weather API│
+       └───────────┘     └───────────┘    └────────────┘
+             │                 │                 │
+             └─────────────────┼─────────────────┘
+                               ▼
+                    ┌─────────────────────┐
+                    │   MongoDB Database  │
+                    │                     │
+                    │ Users               │
+                    │ Trips               │
+                    │ Expenses            │
+                    └─────────────────────┘
+```
 
 ---
 
@@ -49,31 +95,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 🛡️ Security & API Key Protection
+## 👨‍💻 Author
 
-> [!IMPORTANT]
-> The `.env` files containing secret API keys (`GEMINI_API_KEY`, `PEXELS_API_KEY`, `JWT_SECRET`) are explicitly listed in `.gitignore` and are **NEVER** committed to GitHub.
+**Santhosh Kumar R**
+- B.Tech Information Technology
+- Repository: [AI_Travel_Planner](https://github.com/SanthoshKumar-572/AI_Travel_Planner)
 
----
-
-## 🛠️ GitHub Repository Commands
-
-To push this repository to your GitHub account:
-
-```bash
-# 1. Initialize git (if not initialized)
-git init
-
-# 2. Add files
-git add .
-
-# 3. Commit changes
-git commit -m "Initial commit of TripWise AI Full-Stack App"
-
-# 4. Add your GitHub repository link
-git remote add origin YOUR_GITHUB_REPO_URL
-
-# 5. Push code to main branch
-git branch -M main
-git push -u origin main
-```
