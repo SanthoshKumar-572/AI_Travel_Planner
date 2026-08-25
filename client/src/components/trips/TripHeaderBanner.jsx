@@ -32,10 +32,14 @@ export const TripHeaderBanner = ({ trip, onOpenChat }) => {
       {/* 2. MAIN HEADER & ACTION BAR */}
       <div className="bg-white border border-surface-container-high rounded-2xl p-6 md:p-8 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-secondary mb-1">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-secondary mb-1">
             <span>{trip.durationDays} Days · {trip.durationNights} Nights</span>
             <span>•</span>
             <span>{trip.travelersCount} Travelers ({trip.travelerType})</span>
+            <span>•</span>
+            <span className="bg-primary/10 text-primary px-2.5 py-0.5 rounded-full font-bold">
+              {trip.selectedPlan === 'best' ? '⭐ Best Plan' : trip.selectedPlan === 'budget' ? '💰 Budget Plan' : '⚖️ Average Plan (Recommended)'} • ₹{trip.budget?.toLocaleString()}
+            </span>
           </div>
           <h1 className="text-2xl md:text-4xl font-bold text-primary mb-2">
             {trip.fromLocation} → {trip.destination}

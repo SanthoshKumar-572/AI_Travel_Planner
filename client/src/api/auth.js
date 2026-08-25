@@ -60,3 +60,19 @@ export const forgotPasswordApi = async (email) => {
     return { success: false, error: error.message };
   }
 };
+
+export const googleAuthApi = async (googleData) => {
+  try {
+    const res = await fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(googleData)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Google authentication failed');
+    return { success: true, data };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+

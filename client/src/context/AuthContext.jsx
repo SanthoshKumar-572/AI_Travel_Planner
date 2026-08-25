@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { loginApi, registerApi, fetchMeApi } from '../api/auth';
+import { loginApi, registerApi, fetchMeApi, googleAuthApi } from '../api/auth';
 
 const AuthContext = createContext();
 
@@ -57,6 +57,20 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const loginWithGoogle = async (googleData) => {
+    setAuthError(null);
+    const result = await googleAuthApi(googleData);
+    if (result.success) {
+      localStorage.setItem('tripwise_token', result.data.token);
+      setToken(result.data.token);
+      setUser(result.data.user);
+      return { success: true };
+    } else {
+      setAuthError(result.error);
+      return { success: false, error: result.error };
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('tripwise_token');
     setToken(null);
@@ -64,10 +78,11 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, authError, setAuthError, login, register, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, authError, setAuthError, login, register, loginWithGoogle, logout }}>
       {children}
     </AuthContext.Provider>
   );
 };
 
 export const useAuth = () => useContext(AuthContext);
+

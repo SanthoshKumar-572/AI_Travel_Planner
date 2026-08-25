@@ -213,10 +213,64 @@ const resetPassword = async (req, res, next) => {
   }
 };
 
+// @route   POST /api/auth/google
+// @desc    Authenticate user via Google OAuth
+// @access  Public
+const googleAuth = async (req, res, next) => {
+  try {
+    const { email, name, googleId, avatar } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ message: 'Google authentication did not provide an email address.' });
+    }
+
+    const cleanEmail = email.toLowerCase();
+    let user = await User.findOne({ email: cleanEmail });
+
+    if (user) {
+      // Existing user: update Google metadata if missing
+      if (!user.googleId && googleId) {
+        user.googleId = googleId;
+      }
+      if (avatar && !user.avatar) {
+        user.avatar = avatar;
+      }
+      await user.save();
+    } else {
+      // New user: create record
+      user = await User.create({
+        name: name || cleanEmail.split('@')[0],
+        email: cleanEmail,
+        googleId: googleId || `google_${Date.now()}`,
+        avatar: avatar || ''
+      });
+    }
+
+    const token = generateToken(user._id);
+
+    res.status(200).json({
+      success: true,
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+        travelStyle: user.travelStyle,
+        dietaryPreference: user.dietaryPreference
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
   getMe,
   forgotPassword,
-  resetPassword
+  resetPassword,
+  googleAuth
 };
+

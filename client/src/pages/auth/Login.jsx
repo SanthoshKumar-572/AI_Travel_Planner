@@ -1,160 +1,299 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useGoogleLogin } from '@react-oauth/google';
+import { Mail, Lock, Eye, EyeOff, Leaf, Loader2 } from 'lucide-react';
 
 export const Login = ({ onNavigate }) => {
-  const { login, authError } = useAuth();
+  const { login, loginWithGoogle, authError } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [validationError, setValidationError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setValidationError('');
+
+    if (!email.trim()) {
+      setValidationError('Please enter your email address.');
+      return;
+    }
+    if (!password) {
+      setValidationError('Please enter your password.');
+      return;
+    }
+
     setSubmitting(true);
-    const res = await login(email, password);
-    setSubmitting(false);
-    if (res.success && onNavigate) {
-      onNavigate('dashboard');
+    try {
+      const res = await login(email, password);
+      if (res.success && onNavigate) {
+        onNavigate('dashboard');
+      }
+    } catch (err) {
+      setValidationError('An unexpected error occurred.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const handleGoogleLogin = () => {
-    setEmail('santhosh@example.com');
-    setPassword('password123');
-  };
+  const googleLoginHandler = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      setSubmitting(true);
+      setValidationError('');
+      try {
+        const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+        });
+        const googleUser = await userInfoRes.json();
+
+        const res = await loginWithGoogle({
+          name: googleUser.name || googleUser.given_name,
+          email: googleUser.email,
+          googleId: googleUser.sub,
+          avatar: googleUser.picture
+        });
+
+        if (res.success && onNavigate) {
+          onNavigate('dashboard');
+        } else {
+          setValidationError(res.error || 'Google authentication failed.');
+        }
+      } catch (err) {
+        setValidationError('Failed to retrieve profile from Google. Please try again.');
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    onError: () => {
+      setValidationError('Google Sign-In was cancelled or failed.');
+    }
+  });
+
+  const errorMessage = validationError || authError;
 
   return (
-    <main className="grid grid-cols-1 lg:grid-cols-2 min-h-screen w-full bg-ivory-bg text-on-surface font-body-md antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
-      {/* Left Pane: Editorial Photography */}
-      <div className="hidden lg:flex relative flex-col justify-end p-12 lg:p-16 bg-surface-container-lowest overflow-hidden">
-        <img 
-          className="absolute inset-0 w-full h-full object-cover" 
-          alt="Misty tea plantations in Munnar" 
-          src="/login-bg.png" 
+    <main className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-[#F8F6F1] font-sans antialiased text-[#2C332E]">
+      {/* Left Side — Travel Image */}
+      <div className="hidden lg:flex relative flex-col justify-between p-10 xl:p-14 overflow-hidden select-none">
+        <img
+          src="/register-forest.jpg"
+          alt="Peaceful mist-covered forest trail"
+          className="absolute inset-0 w-full h-full object-cover"
         />
-        {/* Gradient Overlay for Readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/30 to-transparent" />
-        {/* Anchor Content */}
-        <div className="relative z-10 max-w-md">
-          <span className="font-label-mono text-xs uppercase tracking-widest text-on-primary/80 block mb-2">
-            WELCOME BACK
+        {/* Subtle Warm Natural Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/30" />
+
+        {/* Branding in Top Left */}
+        <div 
+          onClick={() => onNavigate && onNavigate('landing')}
+          className="relative z-10 flex items-center gap-2.5 cursor-pointer w-max group"
+        >
+          <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center transition-transform group-hover:scale-105">
+            <Leaf className="w-4 h-4 text-white" />
+          </div>
+          <span className="text-white font-serif font-bold text-2xl tracking-tight">
+            TripWise <span className="font-sans font-normal text-xs uppercase tracking-widest text-emerald-200 ml-0.5">AI</span>
           </span>
-          <h1 className="font-headline-xl text-3xl sm:text-4xl md:text-5xl font-bold text-on-primary leading-tight">
-            Let's continue your journey.
-          </h1>
+        </div>
+
+        {/* Editorial Quote */}
+        <div className="relative z-10 text-white max-w-sm">
+          <p className="font-serif text-2xl font-light leading-snug drop-shadow-sm">
+            "Welcome back. Your next adventure awaits."
+          </p>
+          <p className="text-xs text-white/80 font-medium tracking-wide mt-2">
+            PINE FOREST TRAIL — PACIFIC NORTHWEST
+          </p>
         </div>
       </div>
 
-      {/* Right Pane: Transactional Form Canvas */}
-      <div className="flex flex-col justify-between p-8 md:p-14 min-h-screen overflow-y-auto bg-ivory-bg">
-        {/* Top Header Logo */}
-        <div>
+      {/* Right Side — Authentication Form */}
+      <div className="flex flex-col justify-between p-6 sm:p-10 lg:p-14 min-h-screen bg-[#F8F6F1] overflow-y-auto">
+        {/* Mobile Header Branding */}
+        <div className="lg:hidden flex items-center justify-between mb-6">
           <div 
-            onClick={() => onNavigate('landing')}
-            className="flex items-center gap-2.5 cursor-pointer group w-max"
+            onClick={() => onNavigate && onNavigate('landing')}
+            className="flex items-center gap-2 cursor-pointer"
           >
-            <img src="/logo.png" alt="TripWise AI Logo" className="h-6 w-auto object-contain transition-transform group-hover:scale-105" />
-            <span className="font-headline-md text-2xl font-bold text-primary italic">
-              TripWise <span className="font-label-mono text-[11px] uppercase not-italic text-secondary font-normal tracking-wider ml-0.5">AI</span>
+            <div className="w-7 h-7 rounded-full bg-[#4B8561] flex items-center justify-center">
+              <Leaf className="w-3.5 h-3.5 text-white" />
+            </div>
+            <span className="text-[#1F2921] font-serif font-bold text-xl">
+              TripWise <span className="font-sans font-normal text-xs uppercase tracking-wider text-[#4B8561]">AI</span>
             </span>
           </div>
         </div>
 
-        {/* Center Form Box */}
-        <div className="max-w-md w-full mx-auto my-auto py-4">
-          <div className="mb-6">
-            <h2 className="font-headline-lg text-3xl font-bold text-primary mb-1.5">Sign In</h2>
-            <p className="font-body-md text-sm text-on-surface-variant">Access your curated itineraries and saved destinations.</p>
+        {/* Center Content Box */}
+        <div className="w-full max-w-sm sm:max-w-md mx-auto my-auto py-4">
+          
+          {/* Header */}
+          <div className="text-center mb-6">
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1F2921] tracking-tight">
+              Welcome back
+            </h1>
+            <p className="text-sm text-[#6E756F] mt-1.5 font-normal">
+              Log in to access your saved trips and journals.
+            </p>
           </div>
 
-          {authError && (
-            <div className="mb-5 p-3.5 bg-error-container/40 border border-error/30 text-error text-xs rounded-md font-sans text-center">
-              {authError}
+          {/* Login / Sign Up Segmented Control Toggle */}
+          <div className="bg-[#EAE7E0] p-1 rounded-full flex w-full max-w-[280px] mx-auto mb-8 shadow-inner" role="tablist" aria-label="Authentication modes">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={true}
+              className="flex-1 py-1.5 text-xs sm:text-sm font-semibold text-[#1F2921] bg-white rounded-full shadow-xs transition-all duration-200 text-center cursor-default"
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={false}
+              onClick={() => onNavigate && onNavigate('register')}
+              className="flex-1 py-1.5 text-xs sm:text-sm font-medium text-[#6E756F] hover:text-[#1F2921] rounded-full transition-all duration-200 cursor-pointer text-center"
+            >
+              Sign Up
+            </button>
+          </div>
+
+          {/* Validation / Auth Error Alert */}
+          {errorMessage && (
+            <div className="mb-6 p-3.5 bg-red-50 border border-red-200/80 text-red-700 text-xs rounded-xl font-medium text-center shadow-2xs">
+              {errorMessage}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          {/* Log In Form */}
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            
+            {/* Email Address Field */}
             <div>
-              <label className="sr-only" htmlFor="login-email">Email Address</label>
-              <input 
-                id="login-email" 
-                name="email" 
-                type="email" 
-                required 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email address" 
-                className="w-full bg-surface-container-lowest border border-mist-divider/90 focus:border-primary focus:outline-none px-4 py-3 text-sm text-primary placeholder:text-outline/70 transition-colors shadow-2xs"
-              />
+              <label htmlFor="login-email" className="block text-xs font-semibold text-[#3F4641] mb-1.5">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-[#8C928D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="jane@example.com"
+                  className="w-full h-11 pl-10 pr-4 bg-[#EFECE5] border border-[#E2DFD7] focus:border-[#4B8561] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#4B8561] rounded-xl text-sm text-[#1F2921] placeholder:text-[#9EA39E] transition-all"
+                />
+              </div>
             </div>
 
+            {/* Password Field */}
             <div>
-              <label className="sr-only" htmlFor="login-password">Password</label>
-              <input 
-                id="login-password" 
-                name="password" 
-                type="password" 
-                required 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password" 
-                className="w-full bg-surface-container-lowest border border-mist-divider/90 focus:border-primary focus:outline-none px-4 py-3 text-sm text-primary placeholder:text-outline/70 transition-colors shadow-2xs"
-              />
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="login-password" className="block text-xs font-semibold text-[#3F4641]">
+                  Password
+                </label>
+                <button 
+                  type="button" 
+                  onClick={() => onNavigate && onNavigate('forgot-password')}
+                  className="text-xs text-[#4B8561] hover:underline font-medium"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-[#8C928D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="login-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full h-11 pl-10 pr-10 bg-[#EFECE5] border border-[#E2DFD7] focus:border-[#4B8561] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#4B8561] rounded-xl text-sm text-[#1F2921] placeholder:text-[#9EA39E] transition-all"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8C928D] hover:text-[#1F2921] transition-colors p-1 rounded-md"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
-            <div className="pt-0.5 pb-1">
-              <button 
-                type="button" 
-                onClick={() => onNavigate('forgot-password')}
-                className="font-label-mono text-xs text-secondary hover:text-primary transition-colors"
-              >
-                Forgot password?
-              </button>
-            </div>
-
-            <div className="space-y-3 pt-1">
-              <button 
-                type="submit" 
+            {/* Submit Button */}
+            <div className="pt-2">
+              <button
+                type="submit"
                 disabled={submitting}
-                className="w-full bg-secondary hover:bg-secondary/95 text-on-secondary font-label-mono text-xs font-semibold uppercase tracking-widest py-3.5 px-6 transition-all flex justify-center items-center gap-2 shadow-xs cursor-pointer"
+                className="w-full h-11 bg-[#4B8561] hover:bg-[#3D6E50] active:scale-[0.99] text-white font-medium text-sm rounded-xl shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
               >
-                <span>{submitting ? 'AUTHENTICATING...' : 'ENTER JOURNAL'}</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-              </button>
-
-              <button 
-                type="button"
-                onClick={handleGoogleLogin}
-                className="w-full bg-surface-container-lowest border border-mist-divider hover:border-primary transition-all py-3.5 px-6 text-primary font-label-mono text-xs font-semibold uppercase tracking-widest flex justify-center items-center gap-3 shadow-xs cursor-pointer"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
-                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
-                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path>
-                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
-                </svg>
-                <span>CONTINUE WITH GOOGLE</span>
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Logging in...</span>
+                  </>
+                ) : (
+                  <span>Log In</span>
+                )}
               </button>
             </div>
           </form>
 
-          <div className="mt-7 border-t border-mist-divider pt-5">
-            <p className="font-body-md text-sm text-on-surface-variant">
-              New to TripWise?{' '}
-              <button 
-                onClick={() => onNavigate('register')} 
-                className="text-primary border-b border-primary hover:text-secondary hover:border-secondary transition-colors pb-0.5 ml-1 font-medium"
-              >
-                Begin here.
-              </button>
-            </p>
+          {/* Divider */}
+          <div className="relative my-6 flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-[#E2DFD7]"></div>
+            </div>
+            <span className="relative bg-[#F8F6F1] px-3 text-xs text-[#8C928D] font-medium">
+              or
+            </span>
+          </div>
+
+          {/* Google Authentication ONLY */}
+          <div>
+            <button
+              type="button"
+              onClick={() => googleLoginHandler()}
+              disabled={submitting}
+              className="w-full h-11 bg-white border border-[#E2DFD7] hover:bg-[#F3F0EA] active:bg-[#ECE8E0] text-[#2C332E] font-medium text-sm rounded-xl flex items-center justify-center gap-3 transition-all cursor-pointer shadow-2xs hover:shadow-xs"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
           </div>
         </div>
 
-        {/* Footer info */}
-        <div className="text-[11px] text-outline font-label-mono hidden md:block pt-2">
-          © 2026 TripWise AI Editorial
+        {/* Footer */}
+        <div className="text-center pt-6 pb-2 text-[11px] text-[#8C928D] space-y-1">
+          <p>© 2024 TripWise AI. Rooted in exploration.</p>
+          <p>
+            By continuing, you agree to our{' '}
+            <a href="#terms" onClick={(e) => e.preventDefault()} className="underline hover:text-[#1F2921] transition-colors">
+              Terms of Service
+            </a>{' '}
+            &{' '}
+            <a href="#privacy" onClick={(e) => e.preventDefault()} className="underline hover:text-[#1F2921] transition-colors">
+              Privacy Policy
+            </a>
+          </p>
         </div>
       </div>
     </main>
   );
 };
+

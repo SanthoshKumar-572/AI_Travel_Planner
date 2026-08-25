@@ -13,9 +13,9 @@ export const PlaceDetailsModal = ({ place, destination = '', onClose, onOpenChat
   const whySpecial = place.whySpecial || place.tagline || 'Popular attraction known for breathtaking scenery and local culture.';
 
   const rawImg = place.imageUrl || place.image;
-  const imageSrc = (typeof rawImg === 'string' && (rawImg.startsWith('http://') || rawImg.startsWith('https://'))) 
+  const imageSrc = (typeof rawImg === 'string' && (rawImg.startsWith('http://') || rawImg.startsWith('https://') || rawImg.startsWith('/api/places'))) 
     ? rawImg 
-    : getLocationImage(name, category);
+    : getLocationImage(name, category, destination);
 
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' ' + destination)}`;
 

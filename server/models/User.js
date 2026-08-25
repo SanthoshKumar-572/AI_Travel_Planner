@@ -18,9 +18,16 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, 'Please provide a password'],
+      required: function() { return !this.googleId; },
       minlength: 6,
       select: false // Exclude from query results by default for security
+    },
+    googleId: {
+      type: String,
+      sparse: true
+    },
+    avatar: {
+      type: String
     },
     travelStyle: {
       type: String,

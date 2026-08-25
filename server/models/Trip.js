@@ -211,6 +211,40 @@ const tripSchema = new mongoose.Schema(
       type: String,
       unique: true,
       sparse: true
+    },
+    selectedPlan: {
+      type: String,
+      enum: ['best', 'average', 'budget'],
+      default: 'average'
+    },
+    plans: {
+      best: {
+        name: { type: String, default: 'Best Plan' },
+        tagline: { type: String, default: 'Best comfort & premium experience' },
+        estimatedCost: { type: Number },
+        features: [{ type: String }],
+        budgetBreakdown: { type: Object },
+        hotel: { type: Object },
+        transportation: { type: Object }
+      },
+      average: {
+        name: { type: String, default: 'Average Plan' },
+        tagline: { type: String, default: 'Best balance of comfort & cost' },
+        estimatedCost: { type: Number },
+        features: [{ type: String }],
+        budgetBreakdown: { type: Object },
+        hotel: { type: Object },
+        transportation: { type: Object }
+      },
+      budget: {
+        name: { type: String, default: 'Budget-Friendly Plan' },
+        tagline: { type: String, default: 'Save money while enjoying the trip' },
+        estimatedCost: { type: Number },
+        features: [{ type: String }],
+        budgetBreakdown: { type: Object },
+        hotel: { type: Object },
+        transportation: { type: Object }
+      }
     }
   },
   {

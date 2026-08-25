@@ -66,17 +66,36 @@ export const regenerateDayApi = async (tripId, dayNumber, instruction, token) =>
   }
 };
 
-export const optimizeBudgetApi = async (tripId, token) => {
+export const optimizeBudgetApi = async (tripId, targetBudget, token) => {
   try {
     const res = await fetch(`/api/trips/${tripId}/optimize-budget`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`
-      }
+      },
+      body: JSON.stringify({ targetBudget })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || 'Failed to optimize budget');
+    return { success: true, data };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+export const selectPlanApi = async (tripId, selectedPlan, token) => {
+  try {
+    const res = await fetch(`/api/trips/${tripId}/select-plan`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ selectedPlan })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to select plan');
     return { success: true, data };
   } catch (error) {
     return { success: false, error: error.message };

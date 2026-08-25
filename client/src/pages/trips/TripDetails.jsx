@@ -7,6 +7,7 @@ import { ItineraryTimeline } from '../../components/trips/ItineraryTimeline';
 import { SmartImage } from '../../components/common/SmartImage';
 import { TripPrintDocument } from '../../components/trips/TripPrintDocument';
 import { PlaceDetailsModal } from '../../components/common/PlaceDetailsModal';
+import { PlanSelectorCards } from '../../components/trips/PlanSelectorCards';
 
 export const TripDetails = ({ tripId, onNavigate, onOpenChat }) => {
   const { token } = useAuth();
@@ -151,38 +152,47 @@ export const TripDetails = ({ tripId, onNavigate, onOpenChat }) => {
 
       {/* TAB CONTENT: SUMMARY */}
       {activeTab === 'summary' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 bg-white border border-surface-container-high rounded-2xl p-6 space-y-4">
-            <h3 className="font-bold text-base text-primary">Overview & Strategy</h3>
-            <p className="text-xs text-on-surface-variant leading-relaxed">{trip.summary}</p>
-            
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-              <div className="p-3 rounded-xl bg-surface-container-low text-xs">
-                <span className="text-outline block">Budget</span>
-                <span className="font-bold text-primary">₹{trip.budget?.toLocaleString()}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-surface-container-low text-xs">
-                <span className="text-outline block">Transport</span>
-                <span className="font-bold text-primary">{trip.transportPreference}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-surface-container-low text-xs">
-                <span className="text-outline block">Hotel Tier</span>
-                <span className="font-bold text-primary">{trip.hotelPreference}</span>
+        <div className="space-y-6">
+          {/* Three-Tier Plan Selection Cards */}
+          <PlanSelectorCards trip={trip} onTripUpdated={(updatedTrip) => setTrip(updatedTrip)} />
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="md:col-span-2 bg-white border border-surface-container-high rounded-2xl p-6 space-y-4">
+              <h3 className="font-bold text-base text-primary">Overview & Strategy</h3>
+              <p className="text-xs text-on-surface-variant leading-relaxed">{trip.summary}</p>
+              
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                <div className="p-3 rounded-xl bg-surface-container-low text-xs">
+                  <span className="text-outline block">Estimated Budget</span>
+                  <span className="font-bold text-primary">₹{trip.budget?.toLocaleString()}</span>
+                </div>
+                <div className="p-3 rounded-xl bg-surface-container-low text-xs">
+                  <span className="text-outline block">Transport</span>
+                  <span className="font-bold text-primary">{trip.transportPreference}</span>
+                </div>
+                <div className="p-3 rounded-xl bg-surface-container-low text-xs">
+                  <span className="text-outline block">Hotel Tier</span>
+                  <span className="font-bold text-primary">{trip.hotelPreference}</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="bg-white border border-surface-container-high rounded-2xl p-6 space-y-4">
-            <h3 className="font-bold text-base text-primary">Quick Navigation</h3>
-            <div className="space-y-2 text-xs">
-              <button onClick={() => setActiveTab('itinerary')} className="w-full text-left p-3 rounded-xl bg-secondary/5 text-secondary font-semibold flex justify-between">
-                <span>View {trip.durationDays} Days Timeline</span>
-                <span className="material-symbols-outlined text-sm">arrow_forward</span>
-              </button>
-              <button onClick={() => setActiveTab('hotels')} className="w-full text-left p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-primary font-semibold flex justify-between">
-                <span>View Hotel Stays</span>
-                <span className="material-symbols-outlined text-sm">arrow_forward</span>
-              </button>
+            <div className="bg-white border border-surface-container-high rounded-2xl p-6 space-y-4">
+              <h3 className="font-bold text-base text-primary">Quick Navigation</h3>
+              <div className="space-y-2 text-xs">
+                <button onClick={() => setActiveTab('itinerary')} className="w-full text-left p-3 rounded-xl bg-secondary/5 text-secondary font-semibold flex justify-between">
+                  <span>View {trip.durationDays} Days Timeline</span>
+                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                </button>
+                <button onClick={() => setActiveTab('budget')} className="w-full text-left p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-primary font-semibold flex justify-between">
+                  <span>Budget Breakdown & Optimization</span>
+                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                </button>
+                <button onClick={() => setActiveTab('hotels')} className="w-full text-left p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-primary font-semibold flex justify-between">
+                  <span>View Hotel Stays</span>
+                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -221,7 +231,7 @@ export const TripDetails = ({ tripId, onNavigate, onOpenChat }) => {
                 onClick={() => setSelectedPlace({ ...h, category: 'Hotel Stay' })}
                 className="bg-white border border-surface-container-high rounded-2xl overflow-hidden shadow-sm flex flex-col cursor-pointer hover:border-primary transition-all group"
               >
-                <SmartImage src={img} alt={h.name} category="hotel" className="h-44 w-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <SmartImage src={img} alt={h.name} category="hotel" destination={trip.destination} className="h-44 w-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                   <div>
                     <div className="flex justify-between items-center mb-1">
@@ -262,7 +272,7 @@ export const TripDetails = ({ tripId, onNavigate, onOpenChat }) => {
                 onClick={() => setSelectedPlace({ ...r, category: r.category || 'Dining' })}
                 className="bg-white border border-surface-container-high rounded-2xl p-5 flex gap-4 items-center cursor-pointer hover:border-primary transition-all group"
               >
-                <SmartImage src={img} alt={r.name} category="restaurant" className="w-24 h-24 rounded-xl object-cover shrink-0 group-hover:scale-105 transition-transform duration-500" />
+                <SmartImage src={img} alt={r.name} category="restaurant" destination={trip.destination} className="w-24 h-24 rounded-xl object-cover shrink-0 group-hover:scale-105 transition-transform duration-500" />
                 <div className="space-y-1">
                   <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">{r.category || 'Dining'}</span>
                   <h4 className="font-bold text-sm text-primary group-hover:text-secondary transition-colors">{r.name}</h4>
@@ -291,7 +301,7 @@ export const TripDetails = ({ tripId, onNavigate, onOpenChat }) => {
               >
                 <div>
                   <div className="relative">
-                    <SmartImage src={img} alt={p.name} category="place" className="h-44 w-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <SmartImage src={img} alt={p.name} category="place" destination={trip.destination} className="h-44 w-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   </div>
                   <div className="p-5 space-y-2">
                     <h4 className="font-bold text-base text-primary group-hover:text-secondary transition-colors">{p.name}</h4>
@@ -321,7 +331,7 @@ export const TripDetails = ({ tripId, onNavigate, onOpenChat }) => {
                 onClick={() => setSelectedPlace(g)}
                 className="bg-white border border-secondary/30 rounded-2xl p-6 flex flex-col sm:flex-row gap-6 items-center cursor-pointer hover:border-primary transition-all group"
               >
-                <SmartImage src={img} alt={g.name} category="place" className="w-full sm:w-48 h-36 rounded-xl object-cover shrink-0 group-hover:scale-105 transition-transform duration-500" />
+                <SmartImage src={img} alt={g.name} category="place" destination={trip.destination} className="w-full sm:w-48 h-36 rounded-xl object-cover shrink-0 group-hover:scale-105 transition-transform duration-500" />
                 <div className="space-y-2 flex-1">
                   <span className="px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-[10px] font-bold uppercase tracking-wider">
                     Places tourists often miss
@@ -345,38 +355,30 @@ export const TripDetails = ({ tripId, onNavigate, onOpenChat }) => {
         <ItineraryTimeline itinerary={trip.itinerary} onRegenerateDay={handleRegenerateDay} />
       )}
 
-      {/* TAB CONTENT: BUDGET (Section 33 Spec) */}
+      {/* TAB CONTENT: BUDGET */}
       {activeTab === 'budget' && (
-        <div className="bg-white border border-surface-container-high rounded-2xl p-6 space-y-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-surface-variant">
-            <div>
-              <h3 className="font-bold text-base text-primary">Budget Optimization</h3>
-              <p className="text-xs text-on-surface-variant">Total Budget: ₹{trip.budget?.toLocaleString()} • Estimated Cost: ₹{trip.budgetBreakdown?.estimatedCost?.toLocaleString()}</p>
-            </div>
-            <button
-              onClick={handleOptimizeBudget}
-              className="px-4 py-2 bg-secondary text-white font-semibold text-xs rounded-xl hover:bg-secondary/90 transition shadow-sm"
-            >
-              Find cheaper options
-            </button>
-          </div>
+        <div className="space-y-6">
+          <PlanSelectorCards trip={trip} onTripUpdated={(updatedTrip) => setTrip(updatedTrip)} />
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="p-4 bg-surface-container-low rounded-xl">
-              <span className="text-xs text-outline block">Hotel Stay</span>
-              <span className="font-bold text-sm text-primary">₹{trip.budgetBreakdown?.categories?.hotel?.toLocaleString()}</span>
-            </div>
-            <div className="p-4 bg-surface-container-low rounded-xl">
-              <span className="text-xs text-outline block">Food & Dining</span>
-              <span className="font-bold text-sm text-primary">₹{trip.budgetBreakdown?.categories?.food?.toLocaleString()}</span>
-            </div>
-            <div className="p-4 bg-surface-container-low rounded-xl">
-              <span className="text-xs text-outline block">Transportation</span>
-              <span className="font-bold text-sm text-primary">₹{trip.budgetBreakdown?.categories?.transportation?.toLocaleString()}</span>
-            </div>
-            <div className="p-4 bg-surface-container-low rounded-xl">
-              <span className="text-xs text-outline block">Activities</span>
-              <span className="font-bold text-sm text-primary">₹{trip.budgetBreakdown?.categories?.activities?.toLocaleString()}</span>
+          <div className="bg-white border border-surface-container-high rounded-2xl p-6 space-y-4">
+            <h3 className="font-bold text-base text-primary">Current Budget Breakdown</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="p-4 bg-surface-container-low rounded-xl">
+                <span className="text-xs text-outline block">Hotel Stay</span>
+                <span className="font-bold text-sm text-primary">₹{trip.budgetBreakdown?.categories?.hotel?.toLocaleString()}</span>
+              </div>
+              <div className="p-4 bg-surface-container-low rounded-xl">
+                <span className="text-xs text-outline block">Food & Dining</span>
+                <span className="font-bold text-sm text-primary">₹{trip.budgetBreakdown?.categories?.food?.toLocaleString()}</span>
+              </div>
+              <div className="p-4 bg-surface-container-low rounded-xl">
+                <span className="text-xs text-outline block">Transportation</span>
+                <span className="font-bold text-sm text-primary">₹{trip.budgetBreakdown?.categories?.transportation?.toLocaleString()}</span>
+              </div>
+              <div className="p-4 bg-surface-container-low rounded-xl">
+                <span className="text-xs text-outline block">Activities</span>
+                <span className="font-bold text-sm text-primary">₹{trip.budgetBreakdown?.categories?.activities?.toLocaleString()}</span>
+              </div>
             </div>
           </div>
         </div>

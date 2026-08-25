@@ -6,6 +6,7 @@ const tripRoutes = require('./routes/tripRoutes');
 const aiRoutes = require('./routes/aiRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
 const weatherRoutes = require('./routes/weatherRoutes');
+const placesRoutes = require('./routes/placesRoutes');
 const { errorHandler, notFound } = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -22,6 +23,7 @@ app.use('/api/trips', tripRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/weather', weatherRoutes);
+app.use('/api/places', placesRoutes);
 
 // Root Health Fallback
 app.get('/', (req, res) => {

@@ -14,48 +14,74 @@ const fetchPexelsPhoto = async (placeName, destination = '') => {
 
   const apiKey = process.env.PEXELS_API_KEY;
   if (!apiKey || apiKey === 'your_pexels_api_key_here') {
-    console.warn('[Pexels Service] No valid PEXELS_API_KEY found in process.env.');
     return { imageUrl: null, imageSource: null, photographer: null, photographerUrl: null };
   }
 
-  const query = `${placeName.trim()} ${destination.trim()}`.trim();
-  const cacheKey = query.toLowerCase();
+  const cleanPlace = placeName.trim();
+  const cleanDest = destination ? destination.trim() : '';
+  const cacheKey = `${cleanPlace} ${cleanDest}`.toLowerCase();
 
   // Check in-memory session cache
   if (pexelsCache.has(cacheKey)) {
     return pexelsCache.get(cacheKey);
   }
 
-  try {
-    const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=1`;
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        Authorization: apiKey
+  // Multi-query search order:
+  // 1. "PlaceName Destination"
+  // 2. "PlaceName"
+  // 3. "Destination Food / Hotel"
+  const isHotel = /hotel|resort|stay|homestay|inn|retreat/i.test(cleanPlace);
+  const isFood = /restaurant|dining|food|cafe|coffee|eatery|mess|bistro|bar|house|tiffin/i.test(cleanPlace);
+  const isTemple = /temple|swamy|shrine|mandir|kovil|sthalam/i.test(cleanPlace);
+  const isRiver = /river|barrage|dam|lake|waterfall|falls|stream|cauvery|kaveri/i.test(cleanPlace);
+  const isMarket = /market|textile|bazaar|shopping|handloom|garment/i.test(cleanPlace);
+  const isFort = /fort|palace|monument|heritage|museum/i.test(cleanPlace);
+
+  const searchQueries = [
+    `${cleanPlace} ${cleanDest}`,
+    cleanPlace
+  ];
+
+  if (isHotel && cleanDest) searchQueries.push(`${cleanDest} hotel resort`);
+  if (isFood && cleanDest) searchQueries.push(`${cleanDest} food restaurant`);
+  if (isTemple) searchQueries.push(`Indian temple ${cleanDest}`.trim(), 'Indian temple');
+  if (isRiver) searchQueries.push(`river dam barrage ${cleanDest}`.trim(), 'river landscape');
+  if (isMarket) searchQueries.push(`textile market bazaar ${cleanDest}`.trim(), 'Indian market bazaar');
+  if (isFort) searchQueries.push(`fort palace ${cleanDest}`.trim(), 'ancient fort India');
+
+  for (const q of searchQueries) {
+    if (!q.trim()) continue;
+    try {
+      const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(q.trim())}&per_page=3`;
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: { Authorization: apiKey }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const photos = data?.photos || [];
+
+        if (photos.length > 0) {
+          // Select photo deterministically based on place name hash
+          const hash = cleanPlace.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+          const photo = photos[hash % photos.length];
+
+          const photoInfo = {
+            imageUrl: photo.src?.large || photo.src?.medium || photo.src?.original,
+            imageSource: 'Pexels',
+            photographer: photo.photographer || 'Pexels Contributor',
+            photographerUrl: photo.photographer_url || 'https://www.pexels.com',
+            pexelsUrl: photo.url || 'https://www.pexels.com'
+          };
+
+          pexelsCache.set(cacheKey, photoInfo);
+          return photoInfo;
+        }
       }
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      const photo = data?.photos?.[0];
-
-      if (photo) {
-        const photoInfo = {
-          imageUrl: photo.src?.medium || photo.src?.large || photo.src?.original,
-          imageSource: 'Pexels',
-          photographer: photo.photographer || 'Pexels Contributor',
-          photographerUrl: photo.photographer_url || 'https://www.pexels.com',
-          pexelsUrl: photo.url || 'https://www.pexels.com'
-        };
-
-        pexelsCache.set(cacheKey, photoInfo);
-        return photoInfo;
-      }
-    } else {
-      console.warn(`[Pexels API Warning] HTTP ${response.status} for query "${query}"`);
+    } catch (error) {
+      console.warn(`[Pexels API Error] Failed for query "${q}":`, error.message);
     }
-  } catch (error) {
-    console.warn(`[Pexels API Error] Failed for query "${query}":`, error.message);
   }
 
   // Fallback if no Pexels image returned

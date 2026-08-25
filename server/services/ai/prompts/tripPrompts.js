@@ -3,6 +3,10 @@
  */
 
 const buildTripPlanPrompt = (requirements) => {
+  const budgetStr = requirements.budget && requirements.budget > 0 
+    ? `Total Target Budget: ₹${requirements.budget}`
+    : `Calculate estimated costs automatically in INR (₹) based on standard pricing for transport, hotel stay, food, and activities.`;
+
   return `
   You are an expert full-stack travel planner AI for TripWise AI.
   Create a complete, realistic, human-sounding travel plan in JSON format based on these EXACT requirements:
@@ -10,7 +14,7 @@ const buildTripPlanPrompt = (requirements) => {
   Destination: ${requirements.destination}
   Dates: ${requirements.startDate} to ${requirements.endDate} (${requirements.durationDays} Days / ${requirements.durationNights} Nights)
   Travelers: ${requirements.travelersCount} (${requirements.travelerType})
-  Total Budget: ₹${requirements.budget}
+  ${budgetStr}
   Transport Preference: ${requirements.transportPreference}
   Hotel Preference: ${requirements.hotelPreference}
   Food Preference: ${requirements.foodPreference}
@@ -27,7 +31,7 @@ const buildTripPlanPrompt = (requirements) => {
      - Balanced: 3-4 activities per day.
      - Packed: 4-5 activities per day.
   5. Prioritize selected interests (${requirements.interests?.join(', ')}) heavily in the scheduled activities.
-  6. Calculate estimated costs in INR (₹) keeping total estimated cost within ₹${requirements.budget}.
+  6. Calculate realistic estimated costs in INR (₹) based on real-world averages for transport, stay, food, and activities. Calculate a baseline estimated total cost.
 
   Return valid JSON matching this exact structure:
   {
@@ -78,8 +82,9 @@ const generateCuratedTripPlan = (requirements) => {
     fromLocation = 'Start',
     destination = 'Destination',
     durationDays = 3,
-    budget = 20000,
+    budget,
     travelerType = 'Couple',
+    travelersCount = 2,
     foodPreference = 'Local',
     hotelPreference = 'Standard',
     transportPreference = 'Train',
@@ -90,16 +95,34 @@ const generateCuratedTripPlan = (requirements) => {
   const destName = destination;
   const days = Math.max(1, Number(durationDays) || 3);
   const nights = Math.max(0, days - 1);
-  const totalBudget = Number(budget) || 20000;
+  const numTravelers = Math.max(1, Number(travelersCount) || 2);
+
+  // Baseline cost calculation when initial budget is not provided
+  const perNightRate = hotelPreference.toLowerCase().includes('luxury') ? 5500 
+    : hotelPreference.toLowerCase().includes('resort') || hotelPreference.toLowerCase().includes('boutique') ? 3800 
+    : hotelPreference.toLowerCase().includes('budget') ? 1400 : 2500;
+  
+  const transportPerPerson = transportPreference.toLowerCase().includes('flight') ? 4200 
+    : transportPreference.toLowerCase().includes('car') || transportPreference.toLowerCase().includes('drive') ? 2200 
+    : transportPreference.toLowerCase().includes('bus') ? 900 : 1300;
+
+  const calculatedHotelCost = perNightRate * Math.max(1, nights);
+  const calculatedTransportCost = transportPerPerson * numTravelers;
+  const calculatedFoodCost = 650 * numTravelers * days;
+  const calculatedActivitiesCost = 350 * numTravelers * days;
+  const calculatedShoppingCost = 1200;
+  const calculatedOtherCost = 600;
+
+  const baselineTotal = calculatedHotelCost + calculatedTransportCost + calculatedFoodCost + calculatedActivitiesCost + calculatedShoppingCost + calculatedOtherCost;
+  const totalBudget = (budget && Number(budget) > 0) ? Number(budget) : baselineTotal;
 
   // Dynamic budget allocation matching user inputs & tier
-  const hotelPercent = hotelPreference.toLowerCase().includes('luxury') ? 0.45 : hotelPreference.toLowerCase().includes('budget') ? 0.25 : 0.35;
-  const hotelCost = Math.round(totalBudget * hotelPercent);
-  const foodCost = Math.round(totalBudget * 0.25);
-  const transportCost = Math.round(totalBudget * 0.15);
-  const activitiesCost = Math.round(totalBudget * 0.10);
-  const shoppingCost = Math.round(totalBudget * 0.03);
-  const otherCost = Math.round(totalBudget * 0.02);
+  const hotelCost = (budget && Number(budget) > 0) ? Math.round(totalBudget * (hotelPreference.toLowerCase().includes('luxury') ? 0.45 : 0.35)) : calculatedHotelCost;
+  const foodCost = (budget && Number(budget) > 0) ? Math.round(totalBudget * 0.25) : calculatedFoodCost;
+  const transportCost = (budget && Number(budget) > 0) ? Math.round(totalBudget * 0.15) : calculatedTransportCost;
+  const activitiesCost = (budget && Number(budget) > 0) ? Math.round(totalBudget * 0.10) : calculatedActivitiesCost;
+  const shoppingCost = (budget && Number(budget) > 0) ? Math.round(totalBudget * 0.03) : calculatedShoppingCost;
+  const otherCost = (budget && Number(budget) > 0) ? Math.round(totalBudget * 0.02) : calculatedOtherCost;
 
   const itinerary = [];
   const primaryInterest = interests?.[0] || 'Local Attractions';

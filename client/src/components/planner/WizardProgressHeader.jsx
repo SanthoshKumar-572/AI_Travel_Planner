@@ -8,7 +8,7 @@ export const WizardProgressHeader = ({ step, totalSteps = 4, onStepClick }) => {
           <span className="text-xs font-semibold text-secondary uppercase tracking-wider block">Step {step} of {totalSteps}</span>
           <h2 className="text-lg font-bold text-primary">
             {step === 1 && 'Where & When are you traveling?'}
-            {step === 2 && 'Who is traveling & What is your budget?'}
+            {step === 2 && 'Who is traveling?'}
             {step === 3 && 'Stays, Transport & Food Preferences'}
             {step === 4 && 'Interests, Pace & Final Review'}
           </h2>
