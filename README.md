@@ -9,10 +9,10 @@
 ## 🖼️ Application Interface & UI Screenshots
 
 ### 1. Landing Page & Hero Portal
-![TripWise AI Landing Page](client/public/landing-screenshot.png)
+![TripWise AI Landing Page](client/public/website-screenshot.png)
 
-### 2. Interactive AI Trip Dashboard & Itinerary Workspace
-![TripWise AI Dashboard Preview](client/public/dashboard-screenshot.jpg)
+### 2. User Authentication & Login Portal
+![TripWise AI Login Portal](client/public/login-screenshot.png)
 
 ---
 
