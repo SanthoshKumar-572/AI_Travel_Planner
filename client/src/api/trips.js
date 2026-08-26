@@ -1,8 +1,9 @@
 // TripWise AI Trips API Client
+import { getApiUrl } from './client';
 
 export const generateTripApi = async (tripData, token) => {
   try {
-    const res = await fetch('/api/trips/generate', {
+    const res = await fetch(getApiUrl('/api/trips/generate'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -20,7 +21,7 @@ export const generateTripApi = async (tripData, token) => {
 
 export const fetchMyTripsApi = async (token) => {
   try {
-    const res = await fetch('/api/trips', {
+    const res = await fetch(getApiUrl('/api/trips'), {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -35,7 +36,7 @@ export const fetchMyTripsApi = async (token) => {
 
 export const fetchTripByIdApi = async (id, token) => {
   try {
-    const res = await fetch(`/api/trips/${id}`, {
+    const res = await fetch(getApiUrl(`/api/trips/${id}`), {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -50,7 +51,7 @@ export const fetchTripByIdApi = async (id, token) => {
 
 export const regenerateDayApi = async (tripId, dayNumber, instruction, token) => {
   try {
-    const res = await fetch(`/api/trips/${tripId}/regenerate-day`, {
+    const res = await fetch(getApiUrl(`/api/trips/${tripId}/regenerate-day`), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -68,7 +69,7 @@ export const regenerateDayApi = async (tripId, dayNumber, instruction, token) =>
 
 export const optimizeBudgetApi = async (tripId, targetBudget, token) => {
   try {
-    const res = await fetch(`/api/trips/${tripId}/optimize-budget`, {
+    const res = await fetch(getApiUrl(`/api/trips/${tripId}/optimize-budget`), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -86,7 +87,7 @@ export const optimizeBudgetApi = async (tripId, targetBudget, token) => {
 
 export const selectPlanApi = async (tripId, selectedPlan, token) => {
   try {
-    const res = await fetch(`/api/trips/${tripId}/select-plan`, {
+    const res = await fetch(getApiUrl(`/api/trips/${tripId}/select-plan`), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -104,7 +105,7 @@ export const selectPlanApi = async (tripId, selectedPlan, token) => {
 
 export const fetchSharedTripApi = async (shareToken) => {
   try {
-    const res = await fetch(`/api/trips/share/${shareToken}`);
+    const res = await fetch(getApiUrl(`/api/trips/share/${shareToken}`));
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || 'Shared trip not found');
     return { success: true, data };
@@ -115,7 +116,7 @@ export const fetchSharedTripApi = async (shareToken) => {
 
 export const deleteTripApi = async (id, token) => {
   try {
-    const res = await fetch(`/api/trips/${id}`, {
+    const res = await fetch(getApiUrl(`/api/trips/${id}`), {
       method: 'DELETE',
       headers: {
         'Authorization': `Bearer ${token}`
@@ -128,4 +129,3 @@ export const deleteTripApi = async (id, token) => {
     return { success: false, error: error.message };
   }
 };
-

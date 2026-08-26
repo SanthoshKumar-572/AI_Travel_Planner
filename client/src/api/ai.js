@@ -1,8 +1,9 @@
 // TripWise AI Assistant API Client
+import { getApiUrl } from './client';
 
 export const sendAIChatApi = async (tripId, question, token) => {
   try {
-    const res = await fetch('/api/ai/chat', {
+    const res = await fetch(getApiUrl('/api/ai/chat'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

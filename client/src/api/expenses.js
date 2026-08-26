@@ -1,8 +1,9 @@
 // TripWise AI Expenses API Client
+import { getApiUrl } from './client';
 
 export const addExpenseApi = async (expenseData, token) => {
   try {
-    const res = await fetch('/api/expenses', {
+    const res = await fetch(getApiUrl('/api/expenses'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -20,7 +21,7 @@ export const addExpenseApi = async (expenseData, token) => {
 
 export const fetchExpensesApi = async (tripId, token) => {
   try {
-    const res = await fetch(`/api/expenses/${tripId}`, {
+    const res = await fetch(getApiUrl(`/api/expenses/${tripId}`), {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -35,7 +36,7 @@ export const fetchExpensesApi = async (tripId, token) => {
 
 export const deleteExpenseApi = async (id, token) => {
   try {
-    const res = await fetch(`/api/expenses/${id}`, {
+    const res = await fetch(getApiUrl(`/api/expenses/${id}`), {
       method: 'DELETE',
       headers: {
         'Authorization': `Bearer ${token}`
