@@ -24,7 +24,7 @@
 ![TripWise AI Landing Page](client/public/website-screenshot.png)
 
 ### 6. Authentication Portal
-![TripWise AI Login Portal](client/public/login-screenshot.png)
+![TripWise AI Login Portal](client/public/auth-portal-screenshot.png)
 
 ---
 
