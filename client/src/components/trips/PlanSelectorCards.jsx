@@ -137,19 +137,6 @@ export const PlanSelectorCards = ({ trip, onTripUpdated }) => {
     }
   ];
 
-  const getCatCost = (planObj, catKey, baseMult) => {
-    const catVal = planObj?.budgetBreakdown?.categories?.[catKey];
-    if (typeof catVal === 'number' && catVal > 0) return catVal;
-    
-    const tripCatVal = trip?.budgetBreakdown?.categories?.[catKey];
-    if (typeof tripCatVal === 'number' && tripCatVal > 0) {
-      return Math.round(tripCatVal * baseMult);
-    }
-
-    const defaults = { hotel: 8000, transportation: 5500, food: 4000, activities: 4500 };
-    return Math.round((defaults[catKey] || 3000) * baseMult);
-  };
-
   return (
     <div className="space-y-8 my-4 font-sans">
       
@@ -255,59 +242,6 @@ export const PlanSelectorCards = ({ trip, onTripUpdated }) => {
             </div>
           );
         })}
-      </div>
-
-      {/* Category Comparison Table */}
-      <div className="bg-white border border-outline-variant/30 rounded-2xl p-6 space-y-4 shadow-xs">
-        <h3 className="font-serif text-lg font-bold text-primary flex items-center gap-2">
-          <span className="material-symbols-outlined text-secondary text-xl">compare_arrows</span>
-          <span>Plan Comparison Summary</span>
-        </h3>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-sans border-collapse">
-            <thead>
-              <tr className="bg-surface-container-low border-b border-outline-variant/30 text-primary">
-                <th className="p-3 font-bold">Category</th>
-                <th className="p-3 font-bold text-amber-900">⭐ Best Plan</th>
-                <th className="p-3 font-bold text-primary bg-primary/5">⚖️ Average (Recommended)</th>
-                <th className="p-3 font-bold text-emerald-900">💰 Budget-Friendly</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-outline-variant/20 text-on-surface">
-              <tr>
-                <td className="p-3 font-bold text-primary">Accommodation</td>
-                <td className="p-3">Premium / Resort (₹{getCatCost(bestPlan, 'hotel', 1.45).toLocaleString()})</td>
-                <td className="p-3 bg-primary/5 font-semibold">Standard Hotel (₹{getCatCost(averagePlan, 'hotel', 1.00).toLocaleString()})</td>
-                <td className="p-3">Affordable Stay (₹{getCatCost(budgetPlan, 'hotel', 0.60).toLocaleString()})</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-bold text-primary">Transportation</td>
-                <td className="p-3">Private Cab / Express (₹{getCatCost(bestPlan, 'transportation', 1.35).toLocaleString()})</td>
-                <td className="p-3 bg-primary/5 font-semibold">Standard Transit (₹{getCatCost(averagePlan, 'transportation', 1.00).toLocaleString()})</td>
-                <td className="p-3">Economical Bus/Train (₹{getCatCost(budgetPlan, 'transportation', 0.65).toLocaleString()})</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-bold text-primary">Food & Dining</td>
-                <td className="p-3">Top Cafes & Dining (₹{getCatCost(bestPlan, 'food', 1.30).toLocaleString()})</td>
-                <td className="p-3 bg-primary/5 font-semibold">Balanced Eateries (₹{getCatCost(averagePlan, 'food', 1.00).toLocaleString()})</td>
-                <td className="p-3">Budget Dining (₹{getCatCost(budgetPlan, 'food', 0.70).toLocaleString()})</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-bold text-primary">Sightseeing & Activities</td>
-                <td className="p-3">Full Experiences (₹{getCatCost(bestPlan, 'activities', 1.35).toLocaleString()})</td>
-                <td className="p-3 bg-primary/5 font-semibold">Essential Highlights (₹{getCatCost(averagePlan, 'activities', 1.00).toLocaleString()})</td>
-                <td className="p-3">Free & Low-cost Spots (₹{getCatCost(budgetPlan, 'activities', 0.60).toLocaleString()})</td>
-              </tr>
-              <tr className="bg-surface-container-low font-bold text-sm">
-                <td className="p-3 text-primary">Total Plan Cost</td>
-                <td className="p-3 text-amber-900">₹{bestPlan.estimatedCost.toLocaleString()}</td>
-                <td className="p-3 text-primary bg-primary/10">₹{averagePlan.estimatedCost.toLocaleString()}</td>
-                <td className="p-3 text-emerald-900">₹{budgetPlan.estimatedCost.toLocaleString()}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
       </div>
     </div>
   );
