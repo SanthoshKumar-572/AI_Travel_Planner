@@ -8,10 +8,22 @@
 
 ## 🖼️ Application Interface & UI Screenshots
 
-### 1. Landing Page & Hero Portal
+### 1. User Dashboard & Portal Overview
+![TripWise AI User Dashboard](client/public/dashboard-preview.png)
+
+### 2. Explore Destinations & Places Catalog
+![TripWise AI Explore Places](client/public/explore-places-preview.png)
+
+### 3. Step-by-Step AI Trip Planning Wizard & Review
+![TripWise AI Trip Planning Wizard](client/public/wizard-review-preview.png)
+
+### 4. Smart AI Budget Tier Selection
+![TripWise AI Budget Options Selection](client/public/budget-options-preview.png)
+
+### 5. Public Landing Page & Portal
 ![TripWise AI Landing Page](client/public/website-screenshot.png)
 
-### 2. User Authentication & Login Portal
+### 6. Authentication Portal
 ![TripWise AI Login Portal](client/public/login-screenshot.png)
 
 ---
