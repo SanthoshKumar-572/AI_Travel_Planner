@@ -2,6 +2,8 @@
 
 > **Smart Travel Companion · Thoughtfully Crafted Journeys · End-to-End AI Itinerary Generation**
 
+🌐 **Live Web Application:** [https://ai-trip-planner-ldfw.onrender.com/](https://ai-trip-planner-ldfw.onrender.com/)
+
 **TripWise AI** is a production-grade, full-stack web application that leverages **Google Gemini AI**, **Pexels Photography API**, **Open-Meteo Weather Services**, and **MongoDB** to deliver personalized, end-to-end travel itineraries with live weather updates, category-wise expense tracking, dynamic destination visual media, and executive PDF exports.
 
 ---
