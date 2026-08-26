@@ -1,5 +1,5 @@
 // TripWise AI Auth API Client
-import { getApiUrl } from './client';
+import { getApiUrl, safeFetchJson } from './client';
 
 export const registerApi = async (formData) => {
   try {
@@ -8,8 +8,7 @@ export const registerApi = async (formData) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(formData)
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Registration failed');
+    const data = await safeFetchJson(res);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: error.message };
@@ -23,8 +22,7 @@ export const loginApi = async (formData) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(formData)
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Login failed');
+    const data = await safeFetchJson(res);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: error.message };
@@ -39,8 +37,7 @@ export const fetchMeApi = async (token) => {
         'Content-Type': 'application/json'
       }
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Session expired');
+    const data = await safeFetchJson(res);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: error.message };
@@ -54,8 +51,7 @@ export const forgotPasswordApi = async (email) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Password reset failed');
+    const data = await safeFetchJson(res);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: error.message };
@@ -69,8 +65,7 @@ export const googleAuthApi = async (googleData) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(googleData)
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Google authentication failed');
+    const data = await safeFetchJson(res);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: error.message };

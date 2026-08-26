@@ -14,11 +14,33 @@ export const getApiUrl = (endpoint) => {
   return cleanEndpoint;
 };
 
+export const safeFetchJson = async (res) => {
+  const text = await res.text();
+  if (!text || !text.trim()) {
+    throw new Error(`Server returned an empty response (HTTP ${res.status}). Please verify backend server status.`);
+  }
+
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (e) {
+    if (text.trim().startsWith('<')) {
+      throw new Error(`API endpoint not found (HTTP ${res.status}). Please check backend API server connection.`);
+    }
+    throw new Error(`Invalid server response: ${text.substring(0, 80)}`);
+  }
+
+  if (!res.ok) {
+    throw new Error(data.message || `Request failed with HTTP ${res.status}`);
+  }
+
+  return data;
+};
+
 export const checkServerHealth = async () => {
   try {
     const res = await fetch(getApiUrl('/api/health'));
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await safeFetchJson(res);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: error.message };

@@ -1,5 +1,5 @@
 // TripWise AI Assistant API Client
-import { getApiUrl } from './client';
+import { getApiUrl, safeFetchJson } from './client';
 
 export const sendAIChatApi = async (tripId, question, token) => {
   try {
@@ -11,8 +11,7 @@ export const sendAIChatApi = async (tripId, question, token) => {
       },
       body: JSON.stringify({ tripId, question })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Failed to get answer');
+    const data = await safeFetchJson(res);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: error.message };

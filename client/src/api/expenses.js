@@ -1,5 +1,5 @@
 // TripWise AI Expenses API Client
-import { getApiUrl } from './client';
+import { getApiUrl, safeFetchJson } from './client';
 
 export const addExpenseApi = async (expenseData, token) => {
   try {
@@ -11,8 +11,7 @@ export const addExpenseApi = async (expenseData, token) => {
       },
       body: JSON.stringify(expenseData)
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Failed to add expense');
+    const data = await safeFetchJson(res);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: error.message };
@@ -26,8 +25,7 @@ export const fetchExpensesApi = async (tripId, token) => {
         'Authorization': `Bearer ${token}`
       }
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Failed to fetch expenses');
+    const data = await safeFetchJson(res);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: error.message };
@@ -42,8 +40,7 @@ export const deleteExpenseApi = async (id, token) => {
         'Authorization': `Bearer ${token}`
       }
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Failed to delete expense');
+    const data = await safeFetchJson(res);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: error.message };
