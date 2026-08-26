@@ -1,7 +1,7 @@
 services:
   # Backend Node.js REST API Web Service
   - type: web
-    name: tripwise-ai-backend
+    name: tripwise-backend
     env: node
     region: singapore
     plan: free
@@ -24,7 +24,7 @@ services:
 
   # Frontend React Static Site
   - type: web
-    name: tripwise-ai-frontend
+    name: tripwise
     env: static
     region: singapore
     buildCommand: cd client && npm install && npm run build
@@ -35,4 +35,4 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_BASE_URL
-        value: https://tripwise-ai-backend.onrender.com/api
+        value: https://tripwise-backend.onrender.com/api
