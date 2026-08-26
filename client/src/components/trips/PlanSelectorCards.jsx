@@ -10,26 +10,80 @@ export const PlanSelectorCards = ({ trip, onTripUpdated }) => {
   const selectedPlan = trip?.selectedPlan || 'average';
   const plans = trip?.plans || {};
 
-  // Extract plans or calculate fallbacks if legacy trip
-  const bestPlan = plans.best || {
-    name: 'Best Plan',
-    tagline: 'Best comfort & premium experience',
-    estimatedCost: Math.round((trip?.budget || 25000) * 1.40),
-    features: ['Premium hotel stay', 'Private / fastest transport', 'Full experiences & dining']
+  // Base fallback calculation from trip budget or 25000
+  const baseBudget = Number(trip?.budget) || Number(trip?.budgetBreakdown?.estimatedCost) || 25000;
+
+  const defaultBestFeatures = [
+    'Premium & resort hotel stay',
+    'Private AC Cab or Express Transport',
+    'Top-rated dining & cafes',
+    'Full sightseeing & experiences'
+  ];
+
+  const defaultAverageFeatures = [
+    'Standard & comfortable hotel stay',
+    'Standard transport options',
+    'Essential sightseeing & dining',
+    'Balanced travel pace'
+  ];
+
+  const defaultBudgetFeatures = [
+    'Affordable & cozy hotel stay',
+    'Economical transport (Train / Bus)',
+    'Local food & budget dining',
+    'Focus on free viewpoints & nature'
+  ];
+
+  // Helper to resolve cost reliably
+  const resolveCost = (planObj, multiplier) => {
+    const costCandidates = [
+      planObj?.estimatedCost,
+      planObj?.cost,
+      planObj?.totalCost,
+      planObj?.budgetBreakdown?.estimatedCost,
+      planObj?.budgetBreakdown?.totalBudget
+    ];
+    for (const val of costCandidates) {
+      if (typeof val === 'number' && !isNaN(val) && val > 0) {
+        return val;
+      }
+      if (typeof val === 'string' && !isNaN(Number(val)) && Number(val) > 0) {
+        return Number(val);
+      }
+    }
+    return Math.round(baseBudget * multiplier);
   };
 
-  const averagePlan = plans.average || {
-    name: 'Average Plan',
-    tagline: 'Best balance of comfort & cost',
-    estimatedCost: trip?.budget || 25000,
-    features: ['Standard hotel stay', 'Standard transport options', 'Essential sightseeing & dining']
+  // Helper to resolve features reliably
+  const resolveFeatures = (planObj, defaultList) => {
+    if (planObj && Array.isArray(planObj.features) && planObj.features.length > 0) {
+      return planObj.features;
+    }
+    return defaultList;
   };
 
-  const budgetPlan = plans.budget || {
-    name: 'Budget-Friendly Plan',
-    tagline: 'Save money while enjoying the trip',
-    estimatedCost: Math.round((trip?.budget || 25000) * 0.65),
-    features: ['Affordable hotel stay', 'Economical transport', 'Free & low-cost activities']
+  const bestPlan = {
+    name: plans.best?.name || 'Best Plan',
+    tagline: plans.best?.tagline || 'Best comfort & premium experience',
+    estimatedCost: resolveCost(plans.best, 1.40),
+    features: resolveFeatures(plans.best, defaultBestFeatures),
+    budgetBreakdown: plans.best?.budgetBreakdown || {}
+  };
+
+  const averagePlan = {
+    name: plans.average?.name || 'Average Plan',
+    tagline: plans.average?.tagline || 'Best balance of comfort & cost',
+    estimatedCost: resolveCost(plans.average, 1.00),
+    features: resolveFeatures(plans.average, defaultAverageFeatures),
+    budgetBreakdown: plans.average?.budgetBreakdown || {}
+  };
+
+  const budgetPlan = {
+    name: plans.budget?.name || 'Budget-Friendly Plan',
+    tagline: plans.budget?.tagline || 'Save money while enjoying the trip',
+    estimatedCost: resolveCost(plans.budget, 0.65),
+    features: resolveFeatures(plans.budget, defaultBudgetFeatures),
+    budgetBreakdown: plans.budget?.budgetBreakdown || {}
   };
 
   const handleSelectPlan = async (planKey) => {
@@ -58,45 +112,43 @@ export const PlanSelectorCards = ({ trip, onTripUpdated }) => {
       key: 'best',
       icon: 'star',
       title: '⭐ Best Plan',
-      tagline: bestPlan.tagline || 'Best comfort & premium experience',
+      tagline: bestPlan.tagline,
       cost: bestPlan.estimatedCost,
       isRecommended: false,
-      features: bestPlan.features || [
-        'Premium & resort hotel stay',
-        'Private AC Cab or Express Transport',
-        'Top-rated dining & cafes',
-        'Full sightseeing & experiences'
-      ]
+      features: bestPlan.features
     },
     {
       key: 'average',
       icon: 'balance',
       title: '⚖️ Average Plan',
-      tagline: averagePlan.tagline || 'Best balance of comfort & cost',
+      tagline: averagePlan.tagline,
       cost: averagePlan.estimatedCost,
       isRecommended: true,
-      features: averagePlan.features || [
-        'Standard & comfortable hotel stay',
-        'Standard transport options',
-        'Essential sightseeing & dining',
-        'Balanced travel pace'
-      ]
+      features: averagePlan.features
     },
     {
       key: 'budget',
       icon: 'savings',
       title: '💰 Budget-Friendly Plan',
-      tagline: budgetPlan.tagline || 'Save money while enjoying the trip',
+      tagline: budgetPlan.tagline,
       cost: budgetPlan.estimatedCost,
       isRecommended: false,
-      features: budgetPlan.features || [
-        'Affordable & cozy hotel stay',
-        'Economical transport (Train / Bus)',
-        'Local food & budget dining',
-        'Focus on free viewpoints & nature'
-      ]
+      features: budgetPlan.features
     }
   ];
+
+  const getCatCost = (planObj, catKey, baseMult) => {
+    const catVal = planObj?.budgetBreakdown?.categories?.[catKey];
+    if (typeof catVal === 'number' && catVal > 0) return catVal;
+    
+    const tripCatVal = trip?.budgetBreakdown?.categories?.[catKey];
+    if (typeof tripCatVal === 'number' && tripCatVal > 0) {
+      return Math.round(tripCatVal * baseMult);
+    }
+
+    const defaults = { hotel: 8000, transportation: 5500, food: 4000, activities: 4500 };
+    return Math.round((defaults[catKey] || 3000) * baseMult);
+  };
 
   return (
     <div className="space-y-8 my-4 font-sans">
@@ -161,7 +213,7 @@ export const PlanSelectorCards = ({ trip, onTripUpdated }) => {
                 <p className="text-xs text-on-surface-variant min-h-[32px]">{tier.tagline}</p>
                 <div className="pt-2">
                   <span className="text-3xl font-serif font-bold text-primary block">
-                    ₹{tier.cost?.toLocaleString()}
+                    ₹{tier.cost.toLocaleString()}
                   </span>
                   <span className="text-[11px] text-outline">Total estimated cost</span>
                 </div>
@@ -225,33 +277,33 @@ export const PlanSelectorCards = ({ trip, onTripUpdated }) => {
             <tbody className="divide-y divide-outline-variant/20 text-on-surface">
               <tr>
                 <td className="p-3 font-bold text-primary">Accommodation</td>
-                <td className="p-3">Premium / Resort (₹{bestPlan.budgetBreakdown?.categories?.hotel?.toLocaleString() || Math.round((averagePlan.budgetBreakdown?.categories?.hotel || 8000) * 1.45).toLocaleString()})</td>
-                <td className="p-3 bg-primary/5 font-semibold">Standard Hotel (₹{averagePlan.budgetBreakdown?.categories?.hotel?.toLocaleString() || '8,000'})</td>
-                <td className="p-3">Affordable Stay (₹{budgetPlan.budgetBreakdown?.categories?.hotel?.toLocaleString() || Math.round((averagePlan.budgetBreakdown?.categories?.hotel || 8000) * 0.60).toLocaleString()})</td>
+                <td className="p-3">Premium / Resort (₹{getCatCost(bestPlan, 'hotel', 1.45).toLocaleString()})</td>
+                <td className="p-3 bg-primary/5 font-semibold">Standard Hotel (₹{getCatCost(averagePlan, 'hotel', 1.00).toLocaleString()})</td>
+                <td className="p-3">Affordable Stay (₹{getCatCost(budgetPlan, 'hotel', 0.60).toLocaleString()})</td>
               </tr>
               <tr>
                 <td className="p-3 font-bold text-primary">Transportation</td>
-                <td className="p-3">Private Cab / Express (₹{bestPlan.budgetBreakdown?.categories?.transportation?.toLocaleString() || Math.round((averagePlan.budgetBreakdown?.categories?.transportation || 5500) * 1.35).toLocaleString()})</td>
-                <td className="p-3 bg-primary/5 font-semibold">Standard Transit (₹{averagePlan.budgetBreakdown?.categories?.transportation?.toLocaleString() || '5,500'})</td>
-                <td className="p-3">Economical Bus/Train (₹{budgetPlan.budgetBreakdown?.categories?.transportation?.toLocaleString() || Math.round((averagePlan.budgetBreakdown?.categories?.transportation || 5500) * 0.65).toLocaleString()})</td>
+                <td className="p-3">Private Cab / Express (₹{getCatCost(bestPlan, 'transportation', 1.35).toLocaleString()})</td>
+                <td className="p-3 bg-primary/5 font-semibold">Standard Transit (₹{getCatCost(averagePlan, 'transportation', 1.00).toLocaleString()})</td>
+                <td className="p-3">Economical Bus/Train (₹{getCatCost(budgetPlan, 'transportation', 0.65).toLocaleString()})</td>
               </tr>
               <tr>
                 <td className="p-3 font-bold text-primary">Food & Dining</td>
-                <td className="p-3">Top Cafes & Dining (₹{bestPlan.budgetBreakdown?.categories?.food?.toLocaleString() || Math.round((averagePlan.budgetBreakdown?.categories?.food || 4000) * 1.30).toLocaleString()})</td>
-                <td className="p-3 bg-primary/5 font-semibold">Balanced Eateries (₹{averagePlan.budgetBreakdown?.categories?.food?.toLocaleString() || '4,000'})</td>
-                <td className="p-3">Budget Dining (₹{budgetPlan.budgetBreakdown?.categories?.food?.toLocaleString() || Math.round((averagePlan.budgetBreakdown?.categories?.food || 4000) * 0.70).toLocaleString()})</td>
+                <td className="p-3">Top Cafes & Dining (₹{getCatCost(bestPlan, 'food', 1.30).toLocaleString()})</td>
+                <td className="p-3 bg-primary/5 font-semibold">Balanced Eateries (₹{getCatCost(averagePlan, 'food', 1.00).toLocaleString()})</td>
+                <td className="p-3">Budget Dining (₹{getCatCost(budgetPlan, 'food', 0.70).toLocaleString()})</td>
               </tr>
               <tr>
                 <td className="p-3 font-bold text-primary">Sightseeing & Activities</td>
-                <td className="p-3">Full Experiences (₹{bestPlan.budgetBreakdown?.categories?.activities?.toLocaleString() || Math.round((averagePlan.budgetBreakdown?.categories?.activities || 4500) * 1.35).toLocaleString()})</td>
-                <td className="p-3 bg-primary/5 font-semibold">Essential Highlights (₹{averagePlan.budgetBreakdown?.categories?.activities?.toLocaleString() || '4,500'})</td>
-                <td className="p-3">Free & Low-cost Spots (₹{budgetPlan.budgetBreakdown?.categories?.activities?.toLocaleString() || Math.round((averagePlan.budgetBreakdown?.categories?.activities || 4500) * 0.60).toLocaleString()})</td>
+                <td className="p-3">Full Experiences (₹{getCatCost(bestPlan, 'activities', 1.35).toLocaleString()})</td>
+                <td className="p-3 bg-primary/5 font-semibold">Essential Highlights (₹{getCatCost(averagePlan, 'activities', 1.00).toLocaleString()})</td>
+                <td className="p-3">Free & Low-cost Spots (₹{getCatCost(budgetPlan, 'activities', 0.60).toLocaleString()})</td>
               </tr>
               <tr className="bg-surface-container-low font-bold text-sm">
                 <td className="p-3 text-primary">Total Plan Cost</td>
-                <td className="p-3 text-amber-900">₹{bestPlan.estimatedCost?.toLocaleString()}</td>
-                <td className="p-3 text-primary bg-primary/10">₹{averagePlan.estimatedCost?.toLocaleString()}</td>
-                <td className="p-3 text-emerald-900">₹{budgetPlan.estimatedCost?.toLocaleString()}</td>
+                <td className="p-3 text-amber-900">₹{bestPlan.estimatedCost.toLocaleString()}</td>
+                <td className="p-3 text-primary bg-primary/10">₹{averagePlan.estimatedCost.toLocaleString()}</td>
+                <td className="p-3 text-emerald-900">₹{budgetPlan.estimatedCost.toLocaleString()}</td>
               </tr>
             </tbody>
           </table>
@@ -260,3 +312,4 @@ export const PlanSelectorCards = ({ trip, onTripUpdated }) => {
     </div>
   );
 };
+

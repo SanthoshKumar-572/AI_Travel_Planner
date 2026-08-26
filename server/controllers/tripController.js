@@ -346,6 +346,13 @@ const getTripById = async (req, res, next) => {
       return res.status(404).json({ message: 'Trip not found or unauthorized.' });
     }
 
+    // Ensure plans variants exist and contain valid costs
+    if (!trip.plans || !trip.plans.average || !trip.plans.average.estimatedCost) {
+      const variants = buildTripVariants(trip, trip);
+      trip.plans = variants;
+      await trip.save();
+    }
+
     res.status(200).json({
       success: true,
       trip
