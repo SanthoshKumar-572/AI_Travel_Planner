@@ -7,7 +7,6 @@ import { ItineraryTimeline } from '../../components/trips/ItineraryTimeline';
 import { SmartImage } from '../../components/common/SmartImage';
 import { TripPrintDocument } from '../../components/trips/TripPrintDocument';
 import { PlaceDetailsModal } from '../../components/common/PlaceDetailsModal';
-import { PlanSelectorCards } from '../../components/trips/PlanSelectorCards';
 
 export const TripDetails = ({ tripId, onNavigate, onOpenChat }) => {
   const { token } = useAuth();
@@ -153,9 +152,6 @@ export const TripDetails = ({ tripId, onNavigate, onOpenChat }) => {
       {/* TAB CONTENT: SUMMARY */}
       {activeTab === 'summary' && (
         <div className="space-y-6">
-          {/* Three-Tier Plan Selection Cards */}
-          <PlanSelectorCards trip={trip} onTripUpdated={(updatedTrip) => setTrip(updatedTrip)} />
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="md:col-span-2 bg-white border border-surface-container-high rounded-2xl p-6 space-y-4">
               <h3 className="font-bold text-base text-primary">Overview & Strategy</h3>
@@ -358,8 +354,6 @@ export const TripDetails = ({ tripId, onNavigate, onOpenChat }) => {
       {/* TAB CONTENT: BUDGET */}
       {activeTab === 'budget' && (
         <div className="space-y-6">
-          <PlanSelectorCards trip={trip} onTripUpdated={(updatedTrip) => setTrip(updatedTrip)} />
-
           <div className="bg-white border border-surface-container-high rounded-2xl p-6 space-y-4">
             <h3 className="font-bold text-base text-primary">Current Budget Breakdown</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
